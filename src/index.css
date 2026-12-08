@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@theme {
+  --color-networx: #727cb6;
+  --color-networx-dark: #505b95;
+  --color-footer: #292f38;
+  --font-sans: "Open Sans", Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #fff;
+  color: #555;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  background: #727cb6;
+  color: #fff;
+}
+
+.academy-button-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1px solid #2563eb;
+  border-radius: 0.8rem;
+  padding: 0.8rem 1.2rem;
+  font-weight: 750;
+  color: #1d4ed8;
+  transition: background 0.2s;
+}
+
+.academy-hero {
+  background:
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(130, 165, 255, 0.32),
+      transparent 30%
+    ),
+    linear-gradient(135deg, #0d1b3e, #214aab 55%, #315ed1);
+  color: #fff;
+}
+
+@keyframes heroFade {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes heroTextUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-fade {
+  animation: heroFade 700ms ease both;
+}
+
+.hero-text-up {
+  animation: heroTextUp 650ms ease 150ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-fade,
+  .hero-text-up {
+    animation: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .parallax-fixed {
+    background-attachment: fixed;
+  }
+}
