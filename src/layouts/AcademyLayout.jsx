@@ -70,8 +70,11 @@ export default function AcademyLayout({ children }) {
               Upcoming Batches
             </NavLink>
 
-            <NavLink to="/quizzes" className={navClass}>
+            {/* <NavLink to="/quizzes" className={navClass}>
               Quizzes
+            </NavLink> */}
+            <NavLink to="/assessments" className={navClass}>
+              Assessment Quizzes
             </NavLink>
           </nav>
 
@@ -95,10 +98,7 @@ export default function AcademyLayout({ children }) {
                 </button>
               </>
             ) : (
-              <Link
-                to="/student/login"
-                className="academy-button-outline"
-              >
+              <Link to="/student/login" className="academy-button-outline">
                 Student Login
               </Link>
             )}
@@ -133,8 +133,11 @@ export default function AcademyLayout({ children }) {
             Batches
           </NavLink>
 
-          <NavLink to="/quizzes" className={navClass}>
+          {/* <NavLink to="/quizzes" className={navClass}>
             Quizzes
+          </NavLink> */}
+          <NavLink to="/assessments" className={navClass}>
+            Assessment Quizzes
           </NavLink>
 
           {student && (

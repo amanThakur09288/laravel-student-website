@@ -1016,12 +1016,11 @@
 
 // export default CourseDetails;
 
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-
+import LoginRequiredModal from "../components/common/LoginRequiredModal";
 import { getCourse } from "../api/courseApi";
 import { getQuizzes } from "../api/quizApi";
 import PageHeader from "../components/common/PageHeader";
@@ -1226,78 +1225,6 @@ const FaqItem = ({ faq, index }) => {
 
 /*
 |--------------------------------------------------------------------------
-| Login Required Modal
-|--------------------------------------------------------------------------
-*/
-
-const LoginRequiredModal = ({ open, onClose }) => {
-  if (!open) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 px-4 py-6 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="login-required-title"
-        className="relative w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-2xl sm:p-9"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close login popup"
-          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-slate-200"
-        >
-          ×
-        </button>
-
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-3xl">
-          🔐
-        </div>
-
-        <h3
-          id="login-required-title"
-          className="mt-6 text-2xl font-bold text-slate-900"
-        >
-          Login Required
-        </h3>
-
-        <p className="mt-3 text-sm leading-7 text-slate-500">
-          Please log in to your student account to watch course videos and
-          attempt quizzes. Your learning journey is just one step away!
-        </p>
-
-        <div className="mt-7 space-y-3">
-          <Link
-            to="/student-login"
-            onClick={onClose}
-            className="flex w-full items-center justify-center rounded-xl bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
-          >
-            Login to Continue →
-          </Link>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-          >
-            Maybe Later
-          </button>
-        </div>
-
-        <p className="mt-5 text-xs text-slate-400">
-          Networx Technologies Learning Academy
-        </p>
-      </div>
-    </div>
-  );
-};
-
-/*
-|--------------------------------------------------------------------------
 | Video Section - Player and Playlist
 |--------------------------------------------------------------------------
 */
@@ -1397,7 +1324,9 @@ const VideoSectionItem = ({
                   </div>
 
                   <h4 className="mt-5 text-lg font-bold text-white sm:text-xl">
-                    {activeLesson ? "Your lesson is ready" : "Start your learning journey"}
+                    {activeLesson
+                      ? "Your lesson is ready"
+                      : "Start your learning journey"}
                   </h4>
 
                   <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-300">
@@ -1449,7 +1378,9 @@ const VideoSectionItem = ({
                       className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
-                        <h5 className="font-semibold text-white">{quiz.title}</h5>
+                        <h5 className="font-semibold text-white">
+                          {quiz.title}
+                        </h5>
                         {quiz.description && (
                           <p className="mt-1 text-sm text-slate-400">
                             {quiz.description}
@@ -1459,12 +1390,14 @@ const VideoSectionItem = ({
                           {Number(quiz.duration_minutes) > 0 && (
                             <span>⏱ {quiz.duration_minutes} min</span>
                           )}
-                          {quiz.total_marks !== null && quiz.total_marks !== undefined && (
-                            <span>⭐ {quiz.total_marks} marks</span>
-                          )}
-                          {quiz.questions_count !== null && quiz.questions_count !== undefined && (
-                            <span>❓ {quiz.questions_count} questions</span>
-                          )}
+                          {quiz.total_marks !== null &&
+                            quiz.total_marks !== undefined && (
+                              <span>⭐ {quiz.total_marks} marks</span>
+                            )}
+                          {quiz.questions_count !== null &&
+                            quiz.questions_count !== undefined && (
+                              <span>❓ {quiz.questions_count} questions</span>
+                            )}
                         </div>
                       </div>
 
@@ -1527,7 +1460,9 @@ const VideoSectionItem = ({
                     </span>
 
                     <span className="min-w-0 flex-1">
-                      <span className={`block text-sm font-semibold ${isActive ? "text-blue-700" : "text-slate-800"}`}>
+                      <span
+                        className={`block text-sm font-semibold ${isActive ? "text-blue-700" : "text-slate-800"}`}
+                      >
                         {lesson.title}
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -1607,7 +1542,9 @@ const BatchItem = ({ batch }) => {
 
               <span className="text-slate-500">
                 {label}:{" "}
-                <strong className="font-semibold text-slate-800">{value}</strong>
+                <strong className="font-semibold text-slate-800">
+                  {value}
+                </strong>
               </span>
             </p>
           ) : null,
@@ -2103,7 +2040,9 @@ const CourseDetails = () => {
 
               {features.length > 0 && (
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="font-bold text-slate-900">Course Highlights</h3>
+                  <h3 className="font-bold text-slate-900">
+                    Course Highlights
+                  </h3>
 
                   <ul className="mt-4 space-y-3">
                     {features.map((item, index) => (
@@ -2157,6 +2096,9 @@ const CourseDetails = () => {
       <LoginRequiredModal
         open={showLoginModal}
         onClose={() => setShowLoginModal(false)}
+        text={
+          "Please log in to your student account to watch course videos and attempt quizzes. Your learning journey is just one step away!"
+        }
       />
     </div>
   );

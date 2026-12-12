@@ -15,6 +15,10 @@ import Quizzes from "../pages/Quizzes";
 import QuizDetails from "../pages/QuizDetails";
 import QuizAttempt from "../pages/QuizAttempt";
 import QuizResult from "../pages/QuizResult";
+import Assessments from "../pages/Assessments";
+import AssessmentDetails from "../pages/AssessmentDetails";
+import AssessmentAttempt from "../pages/AssessmentAttempt";
+import AssessmentResult from "../pages/AssessmentResult";
 import { getCurrentStudent } from "../api/studentAuthApi";
 import { clearStudent, setStudent } from "../redux/slices/studentAuthSlice";
 import Home from "../pages/Home";
@@ -87,6 +91,29 @@ export default function App() {
               </ProtectedStudentRoute>
             }
           />
+
+          <Route path="/assessments" element={<Assessments />} />
+
+          <Route path="/assessments/:id" element={<AssessmentDetails />} />
+
+          <Route
+            path="/assessment-attempts/:id"
+            element={
+              <ProtectedStudentRoute>
+                <AssessmentAttempt />
+              </ProtectedStudentRoute>
+            }
+          />
+
+          <Route
+            path="/assessment-results/:attemptId"
+            element={
+              <ProtectedStudentRoute>
+                <AssessmentResult />
+              </ProtectedStudentRoute>
+            }
+          />
+
           <Route path="*" element={<Navigate to="/courses" replace />} />
         </Routes>
       </Suspense>
