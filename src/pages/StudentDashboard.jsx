@@ -29,7 +29,7 @@ export default function StudentDashboard() {
         </Link>
 
         <Link
-          to="/quizzes"
+          to="/assessments"
           className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm hover:border-[#727CB6]"
         >
           <h2 className="text-xl font-semibold text-gray-800">
