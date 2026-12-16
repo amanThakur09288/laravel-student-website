@@ -1772,7 +1772,7 @@ const CourseDetails = () => {
                 href="#batches"
                 className="rounded-lg bg-white px-6 py-3 text-sm font-bold text-[#1D4ED8] shadow-lg transition hover:bg-slate-100"
               >
-                View Upcoming Batches
+                View Batch Scheduled
               </a>
 
               <Link
@@ -1867,7 +1867,7 @@ const CourseDetails = () => {
             <section id="batches" className="scroll-mt-6">
               <SectionTitle
                 eyebrow="Join a Batch"
-                title="Upcoming Batches"
+                title="Batch Scheduled"
                 description="Choose the batch that suits your schedule and reserve your seat."
               />
 

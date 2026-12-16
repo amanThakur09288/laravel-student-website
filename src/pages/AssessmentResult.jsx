@@ -35,7 +35,7 @@ export default function AssessmentResult() {
       <div className="py-20 text-center">
         <h2 className="text-2xl font-bold">Result Not Available</h2>
         <Link to="/assessments" className="mt-5 inline-block text-blue-600">
-          Back to Assessment Quizzes
+          Back to Assessment Portal
         </Link>
       </div>
     );
@@ -132,7 +132,7 @@ export default function AssessmentResult() {
             to="/assessments"
             className="mt-8 inline-block w-full rounded-lg bg-blue-600 px-6 py-4 font-bold text-white hover:bg-blue-700"
           >
-            Back to Assessment Quizzes
+            Back to Assessment Portal
           </Link>
         </div>
       </div>

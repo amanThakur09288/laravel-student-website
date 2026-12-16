@@ -259,7 +259,7 @@ export default function AssessmentDetails() {
         <h2 className="text-2xl font-bold">Assessment Not Found</h2>
 
         <Link to="/assessments" className="mt-6 inline-block text-blue-600">
-          Back to Assessment Quizzes
+          Back to Assessment Portal
         </Link>
       </div>
     );
@@ -275,7 +275,7 @@ export default function AssessmentDetails() {
             to="/assessments"
             className="text-sm font-semibold text-blue-600"
           >
-            ← Back to Assessment Quizzes
+            ← Back to Assessment Portal
           </Link>
 
           <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">

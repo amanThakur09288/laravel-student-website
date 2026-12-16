@@ -23,7 +23,7 @@ export default function Assessments() {
       setAssessments(Array.isArray(rows) ? rows : []);
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Unable to load assessment quizzes.",
+        error.response?.data?.message || "Unable to load assessments.",
       );
     } finally {
       setLoading(false);
@@ -37,7 +37,7 @@ export default function Assessments() {
       <section className="mx-auto max-w-7xl px-5 py-12">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-slate-900">
-            Assessment Quizzes
+            Assessment Portal
           </h1>
           <p className="mt-2 text-slate-600">
             Test your knowledge and check your assessment results.

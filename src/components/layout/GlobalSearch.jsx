@@ -19,7 +19,7 @@ const GROUPS = [
 
 const quickLinks = [
   { key: "q-courses", group: "course", title: "Browse all courses", to: "/courses" },
-  { key: "q-batches", group: "batch", title: "See upcoming batches", to: "/upcoming-batches" },
+  { key: "q-batches", group: "batch", title: "See batch Scheduled", to: "/upcoming-batches" },
   { key: "q-quizzes", group: "quiz", title: "Practice with quizzes", to: "/quizzes" },
 ];
 

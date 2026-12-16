@@ -284,7 +284,7 @@ export default function Batches() {
           setBatches([]);
           toast.error(
             error?.response?.data?.message ||
-              "Unable to load upcoming batches. Please try again later.",
+              "Unable to load batch scheduled. Please try again later.",
           );
         }
       } finally {
@@ -336,7 +336,7 @@ export default function Batches() {
 
   return (
     <>
-      <PageHeader title="Upcoming Batches" />
+      <PageHeader title="Batch Scheduled" />
 
       <section className="bg-slate-50 pb-[80px] pt-8">
         <div className="mx-auto w-full max-w-[1170px] px-[15px]">
@@ -444,7 +444,7 @@ export default function Batches() {
               </div>
 
               <h3 className="text-xl font-bold text-slate-900">
-                No Upcoming Batches
+                No Batch Scheduled
               </h3>
 
               <p className="mx-auto mt-2 max-w-[460px] text-sm leading-6 text-slate-500">

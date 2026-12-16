@@ -36,7 +36,7 @@ export default function AcademyLayout({ children }) {
     <>
       {[
         ["Courses", "/courses"],
-        ["Upcoming Batches", "/upcoming-batches"],
+        ["Batch Scheduled", "/upcoming-batches"],
         ["Quizzes", "/quizzes"],
       ].map(([label, path]) => (
         <NavLink

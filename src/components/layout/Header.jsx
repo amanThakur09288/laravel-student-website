@@ -611,7 +611,7 @@ const Header = () => {
                   onClick={closeMenus}
                   className="block px-5 py-6 text-sm font-semibold uppercase text-white transition hover:bg-[#505B95]"
                 >
-                  Upcoming Batches
+                  Batch Scheduled
                 </Link>
               </li>
 
@@ -707,7 +707,7 @@ const Header = () => {
                 onClick={closeMenus}
                 className="block border-b border-white/10 py-3 text-sm font-semibold uppercase text-white"
               >
-                Upcoming Batches
+                Batch Scheduled
               </Link>
 
               {/* MOBILE SERVICES */}

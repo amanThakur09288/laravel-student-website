@@ -27,7 +27,7 @@ const UpcomingBatches = () => {
 
         toast.error(
           error.response?.data?.message ||
-            "Unable to load upcoming batches. Please try again later.",
+            "Unable to load batch scheduled. Please try again later.",
         );
       } finally {
         setLoading(false);
@@ -39,7 +39,7 @@ const UpcomingBatches = () => {
 
   return (
     <>
-      <PageHeader title="Upcoming Batches" />
+      <PageHeader title="Batch Scheduled" />
 
       <section className="bg-[#f7f7f9] pb-[70px] pt-[50px]">
         <div className="mx-auto w-full max-w-[1170px] px-[15px]">
@@ -60,7 +60,7 @@ const UpcomingBatches = () => {
               <div className="mx-auto h-[35px] w-[35px] animate-spin rounded-full border-[3px] border-[#ddd] border-t-[#727CB6]" />
 
               <p className="mt-[15px] text-[14px] text-[#888]">
-                Loading upcoming batches...
+                Loading batch scheduled...
               </p>
             </div>
           )}
@@ -78,7 +78,7 @@ const UpcomingBatches = () => {
           {!loading && batches?.length === 0 && (
             <div className="rounded-[4px] bg-white px-[20px] py-[60px] text-center">
               <h3 className="text-[18px] font-semibold text-[#676767]">
-                No upcoming batches right now
+                No batch scheduled right now
               </h3>
 
               <p className="mt-[10px] text-[13px] text-[#888]">
