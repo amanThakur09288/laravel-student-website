@@ -19,6 +19,7 @@ import Assessments from "../pages/Assessments";
 import AssessmentDetails from "../pages/AssessmentDetails";
 import AssessmentAttempt from "../pages/AssessmentAttempt";
 import AssessmentResult from "../pages/AssessmentResult";
+import VerifyCertificate from "../pages/VerifyCertificate";
 import { getCurrentStudent } from "../api/studentAuthApi";
 import { clearStudent, setStudent } from "../redux/slices/studentAuthSlice";
 import Home from "../pages/Home";
@@ -65,6 +66,10 @@ export default function App() {
           <Route path="/upcoming-batches/:slug" element={<BatchDetails />} />
           <Route path="/student/login" element={<StudentLogin />} />
           <Route path="/student/register" element={<StudentRegister />} />
+          <Route
+            path="/verify-certificate/:token"
+            element={<VerifyCertificate />}
+          />
           <Route
             path="/student/dashboard"
             element={

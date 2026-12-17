@@ -10,7 +10,6 @@
 // const formatDate = (date) => {
 //   if (!date) return "";
 
-//   // API may send "2026-10-09" or "2026-10-09T00:00:00Z"
 //   const [year, month, day] = String(date).slice(0, 10).split("-");
 
 //   return new Intl.DateTimeFormat("en-IN", {
@@ -42,23 +41,22 @@
 //     "Sold Out": "bg-red-50 text-red-700 border-red-200",
 //   };
 
-//   return styles[status] || "bg-gray-50 text-gray-700 border-gray-200";
+//   return styles[status] || "bg-slate-50 text-slate-700 border-slate-200";
 // };
 
-// // Always returns an array, even if the API sends null
 // const toArray = (value) => (Array.isArray(value) ? value : []);
 
 // const InfoItem = ({ icon, label, value }) => (
 //   <div className="flex items-start gap-3">
-//     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#727CB6]/10 text-[#727CB6]">
-//       {icon}
+//     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB]">
+//       <span className="text-xl">{icon}</span>
 //     </div>
 
-//     <div>
-//       <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+//     <div className="min-w-0">
+//       <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
 //         {label}
 //       </p>
-//       <p className="mt-1 text-sm font-semibold text-gray-800">
+//       <p className="mt-1 text-sm font-bold text-slate-800">
 //         {value || "Not specified"}
 //       </p>
 //     </div>
@@ -66,44 +64,57 @@
 // );
 
 // const SectionTitle = ({ eyebrow, title, description }) => (
-//   <div className="mb-8">
+//   <div className="mb-7">
 //     {eyebrow && (
-//       <p className="mb-2 text-sm font-semibold uppercase tracking-[0.15em] text-[#727CB6]">
+//       <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2563EB]">
 //         {eyebrow}
 //       </p>
 //     )}
 
-//     <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">{title}</h2>
+//     <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+//       {title}
+//     </h2>
 
 //     {description && (
-//       <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-600 sm:text-base">
+//       <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-500 sm:text-base">
 //         {description}
 //       </p>
 //     )}
 //   </div>
 // );
 
+// /* Curriculum accordion */
+
 // const CurriculumItem = ({ module, index }) => {
 //   const [open, setOpen] = useState(index === 0);
 //   const topics = toArray(module?.topics);
 
 //   return (
-//     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+//     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:border-blue-200 hover:shadow-md">
 //       <button
 //         type="button"
 //         onClick={() => setOpen((previous) => !previous)}
-//         className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-gray-50"
+//         className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition hover:bg-blue-50/40 sm:px-6"
 //         aria-expanded={open}
 //       >
-//         <div className="flex items-center gap-4">
-//           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#727CB6] text-sm font-bold text-white">
+//         <div className="flex min-w-0 items-center gap-4">
+//           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-extrabold text-[#2563EB]">
 //             {String(index + 1).padStart(2, "0")}
 //           </span>
-//           <span className="font-semibold text-gray-800">{module?.title}</span>
+
+//           <span className="min-w-0">
+//             <span className="block font-bold text-slate-900">
+//               {module?.title}
+//             </span>
+
+//             <span className="mt-1 block text-xs text-slate-400">
+//               {topics.length} learning topics
+//             </span>
+//           </span>
 //         </div>
 
 //         <span
-//           className={`text-xl text-gray-400 transition-transform ${
+//           className={`shrink-0 text-xl text-[#2563EB] transition-transform duration-300 ${
 //             open ? "rotate-180" : ""
 //           }`}
 //         >
@@ -112,9 +123,9 @@
 //       </button>
 
 //       {open && (
-//         <div className="border-t border-gray-100 bg-gray-50 px-5 py-5">
+//         <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-5 sm:px-6">
 //           {module?.description && (
-//             <p className="mb-4 text-sm leading-6 text-gray-600">
+//             <p className="mb-4 text-sm leading-7 text-slate-600">
 //               {module.description}
 //             </p>
 //           )}
@@ -124,9 +135,9 @@
 //               {topics.map((topic, topicIndex) => (
 //                 <li
 //                   key={topicIndex}
-//                   className="flex items-start gap-3 text-sm text-gray-600"
+//                   className="flex items-start gap-3 text-sm text-slate-600"
 //                 >
-//                   <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-600">
+//                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-[#2563EB]">
 //                     ✓
 //                   </span>
 //                   <span>{topic}</span>
@@ -140,25 +151,28 @@
 //   );
 // };
 
+// /* FAQ accordion */
+
 // const FaqItem = ({ faq, index }) => {
 //   const [open, setOpen] = useState(index === 0);
 
 //   return (
-//     <div className="border-b border-gray-200 last:border-b-0">
+//     <div className="border-b border-slate-100 last:border-b-0">
 //       <button
 //         type="button"
 //         onClick={() => setOpen((previous) => !previous)}
 //         className="flex w-full items-center justify-between gap-5 py-5 text-left"
 //         aria-expanded={open}
 //       >
-//         <span className="font-semibold text-gray-800">{faq?.question}</span>
-//         <span className="shrink-0 text-xl text-[#727CB6]">
+//         <span className="font-semibold text-slate-800">{faq?.question}</span>
+
+//         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xl font-medium text-[#2563EB]">
 //           {open ? "−" : "+"}
 //         </span>
 //       </button>
 
 //       {open && (
-//         <div className="whitespace-pre-line pb-5 pr-8 text-sm leading-7 text-gray-600">
+//         <div className="whitespace-pre-line pb-5 pr-8 text-sm leading-7 text-slate-500">
 //           {faq?.answer}
 //         </div>
 //       )}
@@ -166,9 +180,7 @@
 //   );
 // };
 
-// /* =====================================================
-//    PAGE
-// ===================================================== */
+// /* Main page */
 
 // const BatchDetails = () => {
 //   const { slug } = useParams();
@@ -177,67 +189,90 @@
 //   const [loading, setLoading] = useState(true);
 
 //   useEffect(() => {
+//     let cancelled = false;
+
 //     const fetchBatch = async () => {
 //       try {
 //         setLoading(true);
+
 //         const response = await getBatch(slug);
-//         setBatch(response?.data ?? null);
+
+//         if (!cancelled) {
+//           setBatch(response?.data ?? null);
+//         }
 //       } catch (error) {
 //         console.error("Failed to fetch batch:", error);
-//         setBatch(null);
-//         toast.error(
-//           error?.response?.data?.message || "Unable to load batch details.",
-//         );
+
+//         if (!cancelled) {
+//           setBatch(null);
+
+//           toast.error(
+//             error?.response?.data?.message || "Unable to load batch details.",
+//           );
+//         }
 //       } finally {
-//         setLoading(false);
+//         if (!cancelled) {
+//           setLoading(false);
+//         }
 //       }
 //     };
 
 //     fetchBatch();
+
+//     return () => {
+//       cancelled = true;
+//     };
 //   }, [slug]);
 
-//   /* ---------- Loading ---------- */
+//   /* Loading */
+
 //   if (loading) {
 //     return (
-//       <section className="flex min-h-[60vh] items-center justify-center bg-gray-50 px-4">
+//       <section className="flex min-h-[60vh] items-center justify-center bg-slate-50 px-4">
 //         <div className="text-center">
-//           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-[3px] border-gray-200 border-t-[#727CB6]" />
-//           <p className="mt-4 text-sm text-gray-500">Loading batch details...</p>
+//           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-[#2563EB]" />
+
+//           <p className="mt-4 text-sm font-medium text-slate-500">
+//             Loading batch details...
+//           </p>
 //         </div>
 //       </section>
 //     );
 //   }
 
-//   /* ---------- Not found ---------- */
+//   /* Not found */
+
 //   if (!batch) {
 //     return (
-//       <section className="flex min-h-[60vh] items-center justify-center bg-gray-50 px-4">
+//       <section className="flex min-h-[60vh] items-center justify-center bg-slate-50 px-4">
 //         <div className="max-w-md text-center">
-//           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#727CB6]/10 text-3xl">
+//           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-50 text-3xl">
 //             📚
 //           </div>
 
-//           <h1 className="mt-6 text-3xl font-bold text-gray-900">
+//           <h1 className="mt-6 text-3xl font-extrabold text-slate-900">
 //             Batch Not Found
 //           </h1>
 
-//           <p className="mt-3 text-gray-600">
+//           <p className="mt-3 text-slate-500">
 //             The training batch you are looking for could not be found.
 //           </p>
 
 //           <Link
 //             to="/upcoming-batches"
-//             className="mt-7 inline-flex rounded-lg bg-[#727CB6] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#505B95]"
+//             className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
 //           >
-//             View Upcoming Batches
+//             View Batch Scheduled
 //           </Link>
 //         </div>
 //       </section>
 //     );
 //   }
 
-//   /* ---------- Prepare data ---------- */
+//   /* Prepare data */
+
 //   const isSoldOut = batch.status === "Sold Out";
+
 //   const hasDiscount =
 //     batch.discounted_fee !== null &&
 //     batch.discounted_fee !== undefined &&
@@ -266,33 +301,36 @@
 //     .toUpperCase();
 
 //   return (
-//     <div className="bg-gray-50">
-//       {/* =====================================================
-//           BREADCRUMB
-//       ====================================================== */}
-//       <section className="border-b border-gray-200 bg-white">
-//         <div className="mx-auto max-w-[1170px] px-4 py-5">
+//     <div className="min-h-screen bg-slate-50">
+//       {/* BREADCRUMB */}
+
+//       <section className="border-b border-slate-200 bg-white">
+//         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
 //           <nav aria-label="Breadcrumb">
 //             <ol className="flex flex-wrap items-center gap-2 text-sm">
 //               <li>
 //                 <Link
 //                   to="/"
-//                   className="text-gray-500 transition hover:text-[#727CB6]"
+//                   className="text-slate-500 transition hover:text-[#2563EB]"
 //                 >
 //                   Home
 //                 </Link>
 //               </li>
-//               <li className="text-gray-300">/</li>
+
+//               <li className="text-slate-300">/</li>
+
 //               <li>
 //                 <Link
 //                   to="/upcoming-batches"
-//                   className="text-gray-500 transition hover:text-[#727CB6]"
+//                   className="text-slate-500 transition hover:text-[#2563EB]"
 //                 >
-//                   Upcoming Batches
+//                   Batch Scheduled
 //                 </Link>
 //               </li>
-//               <li className="text-gray-300">/</li>
-//               <li className="max-w-[250px] truncate font-medium text-gray-800">
+
+//               <li className="text-slate-300">/</li>
+
+//               <li className="max-w-[250px] truncate font-semibold text-slate-800">
 //                 {batch.batch_name}
 //               </li>
 //             </ol>
@@ -300,58 +338,60 @@
 //         </div>
 //       </section>
 
-//       {/* =====================================================
-//           HERO
-//       ====================================================== */}
-//       <section className="relative overflow-hidden bg-gradient-to-br from-[#505B95] via-[#727CB6] to-[#858dcc]">
-//         <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/10" />
-//         <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-white/5" />
+//       {/* HERO */}
 
-//         <div className="relative mx-auto max-w-[1170px] px-4 py-12 sm:py-16">
+//       <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#172554] via-[#1D4ED8] to-[#2563EB]">
+//         <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/10 blur-2xl" />
+//         <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-blue-300/10 blur-2xl" />
+
+//         <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 //           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-3">
 //             {/* Hero content */}
+
 //             <div className="lg:col-span-2">
 //               <div className="flex flex-wrap gap-3">
 //                 <span
-//                   className={`rounded-full border px-4 py-1.5 text-xs font-bold ${getStatusStyle(
+//                   className={`rounded-full border px-4 py-2 text-xs font-bold ${getStatusStyle(
 //                     batch.status,
 //                   )}`}
 //                 >
 //                   {batch.status}
 //                 </span>
 
-//                 <span className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+//                 <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur">
 //                   {batch.mode}
 //                 </span>
 //               </div>
 
-//               <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-white/70">
+//               <p className="mt-7 text-sm font-bold uppercase tracking-[0.18em] text-blue-200">
 //                 {batch.batch_name}
 //               </p>
 
-//               <h1 className="mt-3 max-w-3xl text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+//               <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
 //                 {batch.course?.course_name}
 //               </h1>
 
-//               <p className="mt-5 max-w-2xl text-base leading-8 text-white/85 sm:text-lg">
-//                 {batch.short_description}
-//               </p>
+//               {batch.short_description && (
+//                 <p className="mt-6 max-w-2xl text-base leading-8 text-blue-100 sm:text-lg">
+//                   {batch.short_description}
+//                 </p>
+//               )}
 
-//               <div className="mt-7 flex flex-wrap gap-3">
+//               <div className="mt-8 flex flex-wrap gap-3">
 //                 {batch.start_date && (
-//                   <div className="rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-sm text-white backdrop-blur-sm">
+//                   <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-medium text-white backdrop-blur">
 //                     📅 {formatDate(batch.start_date)}
 //                   </div>
 //                 )}
 
 //                 {batch.duration_text && (
-//                   <div className="rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-sm text-white backdrop-blur-sm">
+//                   <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-medium text-white backdrop-blur">
 //                     ⏱ {batch.duration_text}
 //                   </div>
 //                 )}
 
 //                 {batch.instructor_name && (
-//                   <div className="rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-sm text-white backdrop-blur-sm">
+//                   <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-medium text-white backdrop-blur">
 //                     👨‍🏫 {batch.instructor_name}
 //                   </div>
 //                 )}
@@ -359,50 +399,55 @@
 //             </div>
 
 //             {/* Price card */}
+
 //             <div className="lg:col-span-1">
-//               <div className="rounded-2xl bg-white p-6 shadow-2xl sm:p-7">
-//                 <p className="text-sm font-medium text-gray-500">Course Fee</p>
+//               <div className="rounded-3xl bg-white p-6 shadow-2xl shadow-blue-950/20 sm:p-7">
+//                 <p className="text-sm font-semibold text-slate-500">
+//                   Course Fee
+//                 </p>
 
 //                 {hasDiscount ? (
-//                   <div className="mt-2 flex items-end gap-3">
-//                     <span className="text-3xl font-bold text-[#505B95]">
+//                   <div className="mt-3 flex flex-wrap items-end gap-3">
+//                     <span className="text-3xl font-extrabold text-[#2563EB]">
 //                       Rs. {formatPrice(batch.discounted_fee)}
 //                     </span>
-//                     <span className="pb-1 text-sm text-gray-400 line-through">
+
+//                     <span className="pb-1 text-sm text-slate-400 line-through">
 //                       Rs. {formatPrice(batch.fee)}
 //                     </span>
 //                   </div>
 //                 ) : (
-//                   <p className="mt-2 text-3xl font-bold text-[#505B95]">
+//                   <p className="mt-3 text-3xl font-extrabold text-[#2563EB]">
 //                     Rs. {formatPrice(batch.fee)}
 //                   </p>
 //                 )}
 
 //                 {batch.offer_text && (
-//                   <div className="mt-4 rounded-lg bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-700">
+//                   <div className="mt-5 rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm font-medium leading-6 text-amber-700">
 //                     🎁 {batch.offer_text}
 //                   </div>
 //                 )}
 
-//                 <div className="mt-5 flex items-center justify-between border-b border-gray-100 pb-4 text-sm">
-//                   <span className="text-gray-500">Seats available</span>
-//                   <strong className="text-gray-800">
+//                 <div className="mt-6 flex items-center justify-between border-b border-slate-100 pb-4 text-sm">
+//                   <span className="text-slate-500">Seats available</span>
+
+//                   <strong className="font-bold text-slate-900">
 //                     {batch.available_seats} / {batch.total_seats}
 //                   </strong>
 //                 </div>
 
 //                 <Link
 //                   to="/contact"
-//                   className={`mt-5 flex w-full items-center justify-center rounded-lg px-5 py-3.5 text-sm font-bold text-white transition ${
+//                   className={`mt-6 flex w-full items-center justify-center rounded-xl px-5 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:shadow-lg ${
 //                     isSoldOut
-//                       ? "bg-gray-500 hover:bg-gray-600"
-//                       : "bg-[#727CB6] hover:bg-[#505B95]"
+//                       ? "bg-slate-500 hover:bg-slate-600"
+//                       : "bg-[#2563EB] hover:bg-blue-700"
 //                   }`}
 //                 >
 //                   {isSoldOut ? "Join Waitlist" : "Enroll Now"}
 //                 </Link>
 
-//                 <p className="mt-3 text-center text-xs text-gray-400">
+//                 <p className="mt-4 text-center text-xs text-slate-400">
 //                   Secure your seat before the batch fills.
 //                 </p>
 //               </div>
@@ -411,11 +456,10 @@
 //         </div>
 //       </section>
 
-//       {/* =====================================================
-//           QUICK INFO
-//       ====================================================== */}
-//       <section className="border-b border-gray-200 bg-white">
-//         <div className="mx-auto grid max-w-[1170px] grid-cols-1 divide-y divide-gray-100 px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+//       {/* QUICK INFO */}
+
+//       <section className="border-b border-slate-200 bg-white">
+//         <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-slate-100 px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:px-6 lg:grid-cols-4 lg:px-8">
 //           <div className="py-6 sm:px-6">
 //             <InfoItem
 //               icon="📅"
@@ -446,30 +490,31 @@
 //         </div>
 //       </section>
 
-//       {/* =====================================================
-//           MAIN CONTENT
-//       ====================================================== */}
-//       <main className="mx-auto max-w-[1170px] px-4 py-12">
-//         <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
-//           <div className="space-y-12 lg:col-span-2">
+//       {/* MAIN CONTENT */}
+
+//       <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+//         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3 lg:gap-10">
+//           <div className="space-y-14 lg:col-span-2">
 //             {/* Course overview */}
+
 //             <section>
 //               <SectionTitle
 //                 eyebrow="About the Course"
 //                 title="Course Overview"
 //               />
 
-//               <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-//                 <p className="whitespace-pre-line text-sm leading-8 text-gray-600 sm:text-base">
+//               <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-8">
+//                 <p className="whitespace-pre-line text-sm leading-8 text-slate-600 sm:text-base">
 //                   {batch.course_description || batch.short_description}
 //                 </p>
 
 //                 {batch.batch_overview && (
-//                   <div className="mt-6 rounded-xl bg-[#727CB6]/5 p-5">
-//                     <h3 className="font-semibold text-gray-800">
+//                   <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/70 p-5">
+//                     <h3 className="font-bold text-slate-900">
 //                       About This Batch
 //                     </h3>
-//                     <p className="mt-2 whitespace-pre-line text-sm leading-7 text-gray-600">
+
+//                     <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-600">
 //                       {batch.batch_overview}
 //                     </p>
 //                   </div>
@@ -478,6 +523,7 @@
 //             </section>
 
 //             {/* Learning outcomes */}
+
 //             {learningOutcomes.length > 0 && (
 //               <section>
 //                 <SectionTitle
@@ -490,12 +536,13 @@
 //                   {learningOutcomes.map((outcome, index) => (
 //                     <div
 //                       key={index}
-//                       className="flex gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+//                       className="flex gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
 //                     >
-//                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-600">
+//                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-[#2563EB]">
 //                         ✓
 //                       </span>
-//                       <p className="text-sm leading-6 text-gray-600">
+
+//                       <p className="text-sm leading-7 text-slate-600">
 //                         {outcome}
 //                       </p>
 //                     </div>
@@ -505,6 +552,7 @@
 //             )}
 
 //             {/* Curriculum */}
+
 //             {curriculum.length > 0 && (
 //               <section>
 //                 <SectionTitle
@@ -513,7 +561,7 @@
 //                   description="A practical, project-focused curriculum designed to take you from fundamentals to real-world implementation."
 //                 />
 
-//                 <div className="space-y-3">
+//                 <div className="space-y-4">
 //                   {curriculum.map((module, index) => (
 //                     <CurriculumItem key={index} module={module} index={index} />
 //                   ))}
@@ -522,6 +570,7 @@
 //             )}
 
 //             {/* Instructor */}
+
 //             {batch.instructor_name && (
 //               <section>
 //                 <SectionTitle
@@ -529,31 +578,31 @@
 //                   title="Learn From Industry Experience"
 //                 />
 
-//                 <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+//                 <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-8">
 //                   <div className="flex flex-col gap-5 sm:flex-row">
-//                     <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#727CB6] to-[#505B95] text-3xl font-bold text-white">
+//                     <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-3xl font-extrabold text-white shadow-lg shadow-blue-200">
 //                       {instructorInitials}
 //                     </div>
 
-//                     <div>
-//                       <h3 className="text-xl font-bold text-gray-900">
+//                     <div className="min-w-0">
+//                       <h3 className="text-xl font-extrabold text-slate-900">
 //                         {batch.instructor_name}
 //                       </h3>
 
 //                       {batch.instructor_designation && (
-//                         <p className="mt-1 text-sm font-medium text-[#727CB6]">
+//                         <p className="mt-1 text-sm font-semibold text-[#2563EB]">
 //                           {batch.instructor_designation}
 //                         </p>
 //                       )}
 
 //                       {batch.instructor_experience && (
-//                         <p className="mt-3 text-sm font-semibold text-gray-700">
+//                         <p className="mt-3 text-sm font-semibold text-slate-700">
 //                           {batch.instructor_experience}
 //                         </p>
 //                       )}
 
 //                       {batch.instructor_bio && (
-//                         <p className="mt-3 whitespace-pre-line text-sm leading-7 text-gray-600">
+//                         <p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
 //                           {batch.instructor_bio}
 //                         </p>
 //                       )}
@@ -564,6 +613,7 @@
 //             )}
 
 //             {/* Prerequisites */}
+
 //             {prerequisites.length > 0 && (
 //               <section>
 //                 <SectionTitle
@@ -571,14 +621,17 @@
 //                   title="Prerequisites"
 //                 />
 
-//                 <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+//                 <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
 //                   <ul className="space-y-4">
 //                     {prerequisites.map((item, index) => (
 //                       <li
 //                         key={index}
-//                         className="flex items-start gap-3 text-sm text-gray-600"
+//                         className="flex items-start gap-3 text-sm leading-7 text-slate-600"
 //                       >
-//                         <span className="mt-0.5 text-[#727CB6]">✓</span>
+//                         <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 font-bold text-[#2563EB]">
+//                           ✓
+//                         </span>
+
 //                         {item}
 //                       </li>
 //                     ))}
@@ -588,6 +641,7 @@
 //             )}
 
 //             {/* Who should join */}
+
 //             {whoShouldJoin.length > 0 && (
 //               <section>
 //                 <SectionTitle
@@ -599,7 +653,7 @@
 //                   {whoShouldJoin.map((person, index) => (
 //                     <div
 //                       key={index}
-//                       className="rounded-xl border border-gray-200 bg-white p-5 text-sm leading-6 text-gray-600 shadow-sm"
+//                       className="rounded-2xl border border-slate-200/80 bg-white p-5 text-sm leading-7 text-slate-600 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
 //                     >
 //                       {person}
 //                     </div>
@@ -609,6 +663,7 @@
 //             )}
 
 //             {/* FAQs */}
+
 //             {faqs.length > 0 && (
 //               <section>
 //                 <SectionTitle
@@ -616,7 +671,7 @@
 //                   title="Frequently Asked Questions"
 //                 />
 
-//                 <div className="rounded-2xl border border-gray-200 bg-white px-5 shadow-sm">
+//                 <div className="rounded-2xl border border-slate-200/80 bg-white px-5 shadow-sm sm:px-7">
 //                   {faqs.map((faq, index) => (
 //                     <FaqItem key={index} faq={faq} index={index} />
 //                   ))}
@@ -625,46 +680,56 @@
 //             )}
 //           </div>
 
-//           {/* =================================================
-//               SIDEBAR
-//           ================================================== */}
+//           {/* SIDEBAR */}
+
 //           <aside className="lg:col-span-1">
-//             <div className="space-y-5 lg:sticky lg:top-6">
+//             <div className="space-y-5 lg:sticky lg:top-24">
 //               {/* Enrollment card */}
-//               <div className="rounded-2xl bg-[#292F38] p-6 text-white shadow-xl">
-//                 <p className="text-sm font-medium text-white/60">
+
+//               <div className="rounded-3xl bg-gradient-to-br from-[#172554] via-[#1D4ED8] to-[#2563EB] p-7 text-white shadow-xl shadow-blue-900/15">
+//                 <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-2xl">
+//                   🎓
+//                 </div>
+
+//                 <p className="text-sm font-semibold text-blue-100">
 //                   Ready to start?
 //                 </p>
 
-//                 <h3 className="mt-2 text-2xl font-bold">Reserve Your Seat</h3>
+//                 <h3 className="mt-2 text-2xl font-extrabold">
+//                   Reserve Your Seat
+//                 </h3>
 
-//                 <p className="mt-3 text-sm leading-6 text-white/70">
+//                 <p className="mt-3 text-sm leading-7 text-blue-100">
 //                   Join this batch and start building practical skills with
 //                   instructor-led training.
 //                 </p>
 
 //                 <Link
 //                   to="/contact"
-//                   className="mt-6 flex w-full justify-center rounded-lg bg-[#727CB6] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#858dcc]"
+//                   className="mt-7 flex w-full justify-center rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#1D4ED8] transition hover:-translate-y-0.5 hover:bg-blue-50"
 //                 >
 //                   {isSoldOut ? "Contact for Waitlist" : "Enroll Now"}
 //                 </Link>
 //               </div>
 
 //               {/* Payment */}
+
 //               {paymentInfo.length > 0 && (
-//                 <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-//                   <h3 className="font-bold text-gray-900">
+//                 <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+//                   <h3 className="font-extrabold text-slate-900">
 //                     Payment Information
 //                   </h3>
 
-//                   <ul className="mt-4 space-y-3">
+//                   <ul className="mt-5 space-y-4">
 //                     {paymentInfo.map((item, index) => (
 //                       <li
 //                         key={index}
-//                         className="flex gap-3 text-sm leading-6 text-gray-600"
+//                         className="flex gap-3 text-sm leading-7 text-slate-600"
 //                       >
-//                         <span className="text-emerald-500">✓</span>
+//                         <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 font-bold text-[#2563EB]">
+//                           ✓
+//                         </span>
+
 //                         {item}
 //                       </li>
 //                     ))}
@@ -673,19 +738,21 @@
 //               )}
 
 //               {/* Training support */}
+
 //               {(batch.live_class_info ||
 //                 batch.recorded_class_info ||
 //                 batch.doubt_support) && (
-//                 <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-//                   <h3 className="font-bold text-gray-900">Training Support</h3>
+//                 <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+//                   <h3 className="font-extrabold text-slate-900">
+//                     Training Support
+//                   </h3>
 
-//                   <div className="mt-5 space-y-4 text-sm text-gray-600">
+//                   <div className="mt-5 space-y-5 text-sm text-slate-600">
 //                     {batch.live_class_info && (
 //                       <div>
-//                         <p className="font-semibold text-gray-800">
-//                           Live Classes
-//                         </p>
-//                         <p className="mt-1 leading-6">
+//                         <p className="font-bold text-slate-800">Live Classes</p>
+
+//                         <p className="mt-1 leading-7">
 //                           {batch.live_class_info}
 //                         </p>
 //                       </div>
@@ -693,10 +760,11 @@
 
 //                     {batch.recorded_class_info && (
 //                       <div>
-//                         <p className="font-semibold text-gray-800">
+//                         <p className="font-bold text-slate-800">
 //                           Recorded Classes
 //                         </p>
-//                         <p className="mt-1 leading-6">
+
+//                         <p className="mt-1 leading-7">
 //                           {batch.recorded_class_info}
 //                         </p>
 //                       </div>
@@ -704,10 +772,11 @@
 
 //                     {batch.doubt_support && (
 //                       <div>
-//                         <p className="font-semibold text-gray-800">
+//                         <p className="font-bold text-slate-800">
 //                           Doubt Support
 //                         </p>
-//                         <p className="mt-1 leading-6">{batch.doubt_support}</p>
+
+//                         <p className="mt-1 leading-7">{batch.doubt_support}</p>
 //                       </div>
 //                     )}
 //                   </div>
@@ -718,23 +787,24 @@
 //         </div>
 //       </main>
 
-//       {/* =====================================================
-//           FINAL CTA
-//       ====================================================== */}
-//       <section className="bg-[#727CB6]">
-//         <div className="mx-auto max-w-[1170px] px-4 py-12 text-center sm:py-16">
-//           <h2 className="text-2xl font-bold text-white sm:text-3xl">
+//       {/* FINAL CTA */}
+
+//       <section className="relative isolate overflow-hidden bg-gradient-to-r from-[#1D4ED8] to-[#2563EB]">
+//         <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full bg-white/10 blur-2xl" />
+
+//         <div className="relative mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 sm:py-16 lg:px-8">
+//           <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
 //             Ready to Start Your Learning Journey?
 //           </h2>
 
-//           <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
+//           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-blue-100 sm:text-base">
 //             Seats are limited. Contact our team today to secure your place in
 //             the upcoming batch.
 //           </p>
 
 //           <Link
 //             to="/contact"
-//             className="mt-7 inline-flex rounded-lg bg-white px-7 py-3.5 text-sm font-bold text-[#505B95] shadow-lg transition hover:bg-gray-100"
+//             className="mt-8 inline-flex items-center justify-center rounded-xl bg-white px-7 py-3.5 text-sm font-extrabold text-[#1D4ED8] shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50"
 //           >
 //             Contact Us
 //           </Link>
@@ -751,6 +821,7 @@ import { Link, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import { getBatch } from "../api/batchApi";
+import EnrollButton from "../components/common/EnrollButton";
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("en-IN").format(Number(price) || 0);
@@ -758,7 +829,9 @@ const formatPrice = (price) =>
 const formatDate = (date) => {
   if (!date) return "";
 
-  const [year, month, day] = String(date).slice(0, 10).split("-");
+  const [year, month, day] = String(date).slice(0, 10).split("-").map(Number);
+
+  if (!year || !month || !day) return "";
 
   return new Intl.DateTimeFormat("en-IN", {
     day: "2-digit",
@@ -804,6 +877,7 @@ const InfoItem = ({ icon, label, value }) => (
       <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
         {label}
       </p>
+
       <p className="mt-1 text-sm font-bold text-slate-800">
         {value || "Not specified"}
       </p>
@@ -888,6 +962,7 @@ const CurriculumItem = ({ module, index }) => {
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-[#2563EB]">
                     ✓
                   </span>
+
                   <span>{topic}</span>
                 </li>
               ))}
@@ -1048,6 +1123,9 @@ const BatchDetails = () => {
     .join("")
     .toUpperCase();
 
+  // Use the course relationship ID when available, otherwise use course_id.
+  const courseId = batch.course?.id ?? batch.course_id;
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* BREADCRUMB */}
@@ -1184,16 +1262,24 @@ const BatchDetails = () => {
                   </strong>
                 </div>
 
-                <Link
-                  to="/contact"
-                  className={`mt-6 flex w-full items-center justify-center rounded-xl px-5 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:shadow-lg ${
-                    isSoldOut
-                      ? "bg-slate-500 hover:bg-slate-600"
-                      : "bg-[#2563EB] hover:bg-blue-700"
-                  }`}
-                >
-                  {isSoldOut ? "Join Waitlist" : "Enroll Now"}
-                </Link>
+                {isSoldOut ? (
+                  <Link
+                    to="/contact"
+                    className="mt-6 flex w-full items-center justify-center rounded-xl bg-slate-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-slate-600"
+                  >
+                    Join Waitlist
+                  </Link>
+                ) : courseId ? (
+                  <EnrollButton
+                    courseId={courseId}
+                    batchId={batch.id}
+                    className="mt-6 flex w-full items-center justify-center rounded-xl bg-[#2563EB] px-5 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg"
+                  />
+                ) : (
+                  <p className="mt-6 rounded-xl bg-amber-50 p-3 text-center text-sm text-amber-700">
+                    Enrollment is currently unavailable. Please contact us.
+                  </p>
+                )}
 
                 <p className="mt-4 text-center text-xs text-slate-400">
                   Secure your seat before the batch fills.
@@ -1452,12 +1538,27 @@ const BatchDetails = () => {
                   instructor-led training.
                 </p>
 
-                <Link
-                  to="/contact"
-                  className="mt-7 flex w-full justify-center rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#1D4ED8] transition hover:-translate-y-0.5 hover:bg-blue-50"
-                >
-                  {isSoldOut ? "Contact for Waitlist" : "Enroll Now"}
-                </Link>
+                {isSoldOut ? (
+                  <Link
+                    to="/contact"
+                    className="mt-7 flex w-full justify-center rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#1D4ED8] transition hover:-translate-y-0.5 hover:bg-blue-50"
+                  >
+                    Contact for Waitlist
+                  </Link>
+                ) : courseId ? (
+                  <EnrollButton
+                    courseId={courseId}
+                    batchId={batch.id}
+                    className="mt-7 flex w-full justify-center rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#1D4ED8] transition hover:-translate-y-0.5 hover:bg-blue-50"
+                  />
+                ) : (
+                  <Link
+                    to="/contact"
+                    className="mt-7 flex w-full justify-center rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#1D4ED8] transition hover:bg-blue-50"
+                  >
+                    Contact Us to Enroll
+                  </Link>
+                )}
               </div>
 
               {/* Payment */}
