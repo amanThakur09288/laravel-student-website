@@ -67,7 +67,7 @@ export default function AcademyLayout({ children }) {
             </NavLink>
 
             <NavLink to="/upcoming-batches" className={navClass}>
-              Batch Scheduled
+              Course Schedule
             </NavLink>
 
             {/* <NavLink to="/quizzes" className={navClass}>

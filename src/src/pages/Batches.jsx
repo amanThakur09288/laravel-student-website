@@ -5,7 +5,7 @@ export default function Batches() {
       <div className="inline-flex rounded-xl bg-academy-100 p-3 text-academy-700">
         <CalendarDays />
       </div>
-      <h1 className="mt-4 text-3xl font-extrabold">Batch Scheduled</h1>
+      <h1 className="mt-4 text-3xl font-extrabold">Course Schedule</h1>
       <p className="mt-2 text-slate-500">
         Upcoming training schedules will be loaded from your Laravel API.
       </p>

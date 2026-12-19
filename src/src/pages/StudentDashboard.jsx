@@ -43,7 +43,7 @@ export default function StudentDashboard() {
         </Link>
         <Link to="/upcoming-batches" className="academy-dashboard-card">
           <CalendarDays className="text-blue-700" size={30} />
-          <h2>Batch Scheduled</h2>
+          <h2>Course Schedule</h2>
           <p>Find training schedules, batch details and availability.</p>
           <span>
             View batches <ArrowRight size={16} />

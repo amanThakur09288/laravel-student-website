@@ -251,7 +251,7 @@ const Header = () => {
                   onClick={closeMenus}
                   className="block px-5 py-6 text-sm font-semibold uppercase text-white transition hover:bg-[#505B95]"
                 >
-                  Batch Scheduled
+                  Course Schedule
                 </Link>
               </li>
 
@@ -347,7 +347,7 @@ const Header = () => {
                 onClick={closeMenus}
                 className="block border-b border-white/10 py-3 text-sm font-semibold uppercase text-white"
               >
-                Batch Scheduled
+                Course Schedule
               </Link>
 
               {/* MOBILE SERVICES */}

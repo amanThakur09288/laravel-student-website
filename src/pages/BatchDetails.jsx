@@ -1085,7 +1085,7 @@ const BatchDetails = () => {
             to="/upcoming-batches"
             className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
           >
-            View Batch Scheduled
+            View Course Schedule
           </Link>
         </div>
       </section>
@@ -1150,7 +1150,7 @@ const BatchDetails = () => {
                   to="/upcoming-batches"
                   className="text-slate-500 transition hover:text-[#2563EB]"
                 >
-                  Batch Scheduled
+                  Course Schedule
                 </Link>
               </li>
 

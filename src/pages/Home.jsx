@@ -130,7 +130,7 @@ const features = [
   },
   {
     icon: CalendarDays,
-    title: "Batch Scheduled",
+    title: "Course Schedule",
     text: "Find upcoming training batches and pick the schedule that suits you.",
   },
   {
@@ -162,7 +162,7 @@ const steps = [
   },
   {
     title: "Join a batch",
-    text: "Check batch scheduled and enroll in the schedule that works for you.",
+    text: "Check Course Schedule and enroll in the schedule that works for you.",
   },
   {
     title: "Learn and practice",
@@ -206,7 +206,7 @@ export default function Home() {
             </h1>
 
             <p className="mt-6 max-w-lg text-lg leading-8 text-indigo-100">
-              Explore professional training courses, batch scheduled and a
+              Explore professional training courses, course schedule and a
               learning experience designed to help you grow.
             </p>
 
@@ -226,7 +226,7 @@ export default function Home() {
                 to="/upcoming-batches"
                 className="rounded-xl border border-white/30 px-6 py-3.5 font-bold transition hover:-translate-y-0.5 hover:bg-white/10"
               >
-                Batch Scheduled
+                Course Schedule
               </Link>
             </div>
 

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 
 const routeNames = {
-  "upcoming-batches": "Batch Scheduled",
+  "upcoming-batches": "Course Schedule",
   services: "Services",
   "web-development": "Web Development",
   infrastructure: "Infrastructure / Network",

@@ -226,6 +226,15 @@
 //     (lesson) => Number(lesson.id) === Number(activeLessonId),
 //   );
 
+//   // Use Laravel's protected streaming endpoint instead of the raw video_url.
+//   // The browser sends the Sanctum session cookie with this cross-origin request.
+//   const apiBaseURL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
+
+//   const videoStreamUrl =
+//     apiBaseURL && courseSlug && activeLesson?.id
+//       ? `${apiBaseURL}/public/courses/${encodeURIComponent(courseSlug)}/lessons/${activeLesson.id}/video`
+//       : null;
+
 //   const lessonQuizzes = activeLesson
 //     ? quizzes.filter(
 //         (quiz) =>
@@ -323,7 +332,8 @@
 //               {canPlayActiveLesson ? (
 //                 <video
 //                   key={activeLesson.id}
-//                   src={activeLesson.video_url}
+//                   crossOrigin="use-credentials"
+//                   src={videoStreamUrl}
 //                   controls
 //                   playsInline
 //                   preload="metadata"
@@ -1290,7 +1300,7 @@
 
 // export default CourseDetails;
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
@@ -1299,7 +1309,10 @@ import { getCourse } from "../api/courseApi";
 import { getQuizzes } from "../api/quizApi";
 import PageHeader from "../components/common/PageHeader";
 import EnrollButton from "../components/common/EnrollButton";
-import { getStudentDashboard } from "../api/studentLearningApi";
+import {
+  getStudentDashboard,
+  updateLessonProgress,
+} from "../api/studentLearningApi";
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("en-IN").format(Number(price) || 0);
@@ -1499,6 +1512,12 @@ const FaqItem = ({ faq, index }) => {
   );
 };
 
+/*
+|--------------------------------------------------------------------------
+| VIDEO SECTION WITH LESSON PROGRESS
+|--------------------------------------------------------------------------
+*/
+
 const VideoSectionItem = ({
   section,
   courseId,
@@ -1507,6 +1526,9 @@ const VideoSectionItem = ({
   isLoggedIn,
   isEnrolled,
   enrollmentChecking,
+  enrollmentId,
+  lessonProgress = [],
+  onProgressUpdated,
   onRequireLogin,
 }) => {
   const lessons = toArray(section?.lessons);
@@ -1514,12 +1536,34 @@ const VideoSectionItem = ({
   const [activeLessonId, setActiveLessonId] = useState(null);
   const [showEnrollmentModal, setShowEnrollmentModal] = useState(false);
 
+  const videoRef = useRef(null);
+  const lastTimeRef = useRef(0);
+  const pendingWatchedSecondsRef = useRef(0);
+  const progressRequestRef = useRef(false);
+  const latestPositionRef = useRef(0);
+  const lastSavedPositionRef = useRef(0);
+  const mountedRef = useRef(true);
+
   const activeLesson = lessons.find(
     (lesson) => Number(lesson.id) === Number(activeLessonId),
   );
 
-  // Use Laravel's protected streaming endpoint instead of the raw video_url.
-  // The browser sends the Sanctum session cookie with this cross-origin request.
+  useEffect(() => {
+    if (isLoggedIn && isEnrolled && !enrollmentChecking && !activeLessonId) {
+      const firstLesson = lessons?.find((lesson) => lesson?.video_url);
+
+      if (firstLesson) {
+        setActiveLessonId(firstLesson.id);
+      }
+    }
+  }, [isLoggedIn, isEnrolled, enrollmentChecking, activeLessonId, lessons]);
+
+  const savedProgress = lessonProgress.find(
+    (item) => Number(item.lesson_id) === Number(activeLessonId),
+  );
+
+  const savedPosition = Number(savedProgress?.last_position_seconds || 0);
+
   const apiBaseURL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
 
   const videoStreamUrl =
@@ -1536,13 +1580,183 @@ const VideoSectionItem = ({
       )
     : [];
 
-  // Do not keep a protected video selected after logout or loss of enrollment.
+  /*
+   * Reset playback tracking whenever the selected lesson changes.
+   */
   useEffect(() => {
+    lastTimeRef.current = 0;
+    latestPositionRef.current = 0;
+    lastSavedPositionRef.current = 0;
+    pendingWatchedSecondsRef.current = 0;
+  }, [activeLessonId, enrollmentId]);
+
+  /*
+   * Save progress to the backend.
+   *
+   * watched_seconds is the newly watched time.
+   * position_seconds is the current video position.
+   */
+  const flushProgress = async (force = false) => {
+    if (!activeLesson?.id || !enrollmentId || !isLoggedIn || !isEnrolled) {
+      return;
+    }
+
+    if (progressRequestRef.current) {
+      return;
+    }
+
+    const pendingSeconds = Math.floor(pendingWatchedSecondsRef.current);
+
+    if (!force && pendingSeconds < 10) {
+      return;
+    }
+
+    const watchedSeconds = Math.min(pendingSeconds, 30);
+
+    const positionSeconds = Math.max(0, Math.floor(latestPositionRef.current));
+
     if (
-      activeLesson &&
-      !activeLesson.is_preview &&
-      (!isLoggedIn || (!enrollmentChecking && !isEnrolled))
+      watchedSeconds <= 0 &&
+      positionSeconds === lastSavedPositionRef.current
     ) {
+      return;
+    }
+
+    progressRequestRef.current = true;
+
+    try {
+      const response = await updateLessonProgress(
+        enrollmentId,
+        activeLesson.id,
+        {
+          watched_seconds: watchedSeconds,
+          position_seconds: positionSeconds,
+        },
+      );
+
+      pendingWatchedSecondsRef.current = Math.max(
+        0,
+        pendingWatchedSecondsRef.current - watchedSeconds,
+      );
+
+      lastSavedPositionRef.current = positionSeconds;
+
+      if (mountedRef.current && typeof onProgressUpdated === "function") {
+        const progress = response?.data || response?.progress || response;
+
+        onProgressUpdated({
+          lesson_id: Number(activeLesson.id),
+          watched_seconds: Number(progress?.watched_seconds ?? 0),
+          last_position_seconds: Number(
+            progress?.last_position_seconds ?? positionSeconds,
+          ),
+          progress_percent: Number(progress?.progress_percent ?? 0),
+          is_completed: Boolean(progress?.is_completed),
+        });
+      }
+    } catch (error) {
+      console.error("Unable to save lesson progress:", error);
+    } finally {
+      progressRequestRef.current = false;
+
+      if (mountedRef.current && pendingWatchedSecondsRef.current >= 30) {
+        flushProgress(true);
+      }
+    }
+  };
+
+  /*
+   * Save progress periodically and when leaving the video.
+   */
+  useEffect(() => {
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+
+      // Best-effort final save when switching lessons or leaving the page.
+      flushProgress(true);
+    };
+  }, [activeLessonId, enrollmentId]);
+
+  /*
+   * Resume the video from the last saved position.
+   */
+  const handleLoadedMetadata = () => {
+    const video = videoRef.current;
+
+    if (!video) return;
+
+    const duration = Number(video.duration || 0);
+
+    if (savedPosition > 0 && duration > 0 && savedPosition < duration - 2) {
+      video.currentTime = savedPosition;
+      latestPositionRef.current = savedPosition;
+      lastTimeRef.current = savedPosition;
+    }
+  };
+
+  /*
+   * Count only normal playback movement.
+   * Large jumps are treated as seeking and are not counted as watched time.
+   */
+  const handleTimeUpdate = () => {
+    const video = videoRef.current;
+
+    if (!video || video.paused || video.seeking) return;
+
+    const currentTime = Number(video.currentTime || 0);
+    const previousTime = Number(lastTimeRef.current || 0);
+
+    const difference = currentTime - previousTime;
+
+    latestPositionRef.current = currentTime;
+
+    if (difference > 0 && difference <= 2.5) {
+      pendingWatchedSecondsRef.current += difference;
+    }
+
+    lastTimeRef.current = currentTime;
+
+    if (pendingWatchedSecondsRef.current >= 10) {
+      flushProgress(false);
+    }
+  };
+
+  const handleSeeking = () => {
+    const video = videoRef.current;
+
+    if (!video) return;
+
+    lastTimeRef.current = Number(video.currentTime || 0);
+    latestPositionRef.current = Number(video.currentTime || 0);
+  };
+
+  const handlePause = () => {
+    const video = videoRef.current;
+
+    if (video) {
+      latestPositionRef.current = Number(video.currentTime || 0);
+    }
+
+    flushProgress(true);
+  };
+
+  const handleEnded = () => {
+    const video = videoRef.current;
+
+    if (video) {
+      latestPositionRef.current = Number(video.currentTime || 0);
+    }
+
+    flushProgress(true);
+  };
+
+  /*
+   * All lessons require login and enrollment, including preview lessons.
+   */
+  useEffect(() => {
+    if (activeLesson && (!isLoggedIn || (!enrollmentChecking && !isEnrolled))) {
       setActiveLessonId(null);
     }
   }, [activeLesson, isLoggedIn, isEnrolled, enrollmentChecking]);
@@ -1552,25 +1766,15 @@ const VideoSectionItem = ({
       return;
     }
 
-    // Preview videos are available without login or enrollment.
-    if (lesson.is_preview) {
-      setShowEnrollmentModal(false);
-      setActiveLessonId(lesson.id);
-      return;
-    }
-
-    // Login is required for protected lessons.
     if (!isLoggedIn) {
       onRequireLogin();
       return;
     }
 
-    // Wait until enrollment status has been verified.
     if (enrollmentChecking) {
       return;
     }
 
-    // Show enrollment popup instead of a toast.
     if (!isEnrolled) {
       setShowEnrollmentModal(true);
       return;
@@ -1582,8 +1786,9 @@ const VideoSectionItem = ({
 
   const canPlayActiveLesson =
     Boolean(activeLesson?.video_url) &&
-    (Boolean(activeLesson?.is_preview) ||
-      (isLoggedIn && isEnrolled && !enrollmentChecking));
+    isLoggedIn &&
+    isEnrolled &&
+    !enrollmentChecking;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
@@ -1623,6 +1828,7 @@ const VideoSectionItem = ({
             <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950">
               {canPlayActiveLesson ? (
                 <video
+                  ref={videoRef}
                   key={activeLesson.id}
                   crossOrigin="use-credentials"
                   src={videoStreamUrl}
@@ -1632,31 +1838,88 @@ const VideoSectionItem = ({
                   controlsList="nodownload"
                   disablePictureInPicture
                   className="h-full w-full bg-black object-contain"
+                  onLoadedMetadata={handleLoadedMetadata}
+                  onTimeUpdate={handleTimeUpdate}
+                  onSeeking={handleSeeking}
+                  onPause={handlePause}
+                  onEnded={handleEnded}
                   onContextMenu={(event) => event.preventDefault()}
                 >
                   Your browser does not support HTML5 video.
                 </video>
               ) : (
+                // <div className="px-5 text-center">
+                //   <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-3xl text-white">
+                //     🔒
+                //   </div>
+
+                //   <h4 className="mt-5 text-lg font-bold text-white sm:text-xl">
+                //     {enrollmentChecking && isLoggedIn
+                //       ? "Checking enrollment..."
+                //       : activeLesson
+                //         ? "Your lesson is ready"
+                //         : "Start your learning journey"}
+                //   </h4>
+
+                //   <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-300">
+                //     {activeLesson
+                //       ? "Select an available lesson from the playlist to start watching."
+                //       : "Log in and enroll in this course to access all video lessons."}
+                //   </p>
+
+                //   {!isLoggedIn && (
+                //     <button
+                //       type="button"
+                //       onClick={onRequireLogin}
+                //       className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                //     >
+                //       Login to Watch
+                //     </button>
+                //   )}
+
+                //   {isLoggedIn && !isEnrolled && !enrollmentChecking && (
+                //     <button
+                //       type="button"
+                //       onClick={() => setShowEnrollmentModal(true)}
+                //       className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                //     >
+                //       Enroll to Watch
+                //     </button>
+                //   )}
+                // </div>
+
                 <div className="px-5 text-center">
                   <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-3xl text-white">
-                    {activeLesson?.is_preview ? "▶" : "🔒"}
+                    {isLoggedIn && isEnrolled && !enrollmentChecking
+                      ? "▶️"
+                      : "🔒"}
                   </div>
 
                   <h4 className="mt-5 text-lg font-bold text-white sm:text-xl">
-                    {enrollmentChecking && isLoggedIn
-                      ? "Checking enrollment..."
-                      : activeLesson
-                        ? "Your lesson is ready"
-                        : "Start your learning journey"}
+                    {!isLoggedIn
+                      ? "Login to Access Lessons"
+                      : enrollmentChecking
+                        ? "Checking enrollment..."
+                        : !isEnrolled
+                          ? "Enroll to Access Lessons"
+                          : activeLesson
+                            ? "Your lesson is ready"
+                            : "Select a Lesson to Start"}
                   </h4>
 
                   <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-300">
-                    {activeLesson
-                      ? "Select an available lesson from the playlist to start watching."
-                      : "Select a preview lesson or enroll in this course to access protected lessons."}
+                    {!isLoggedIn
+                      ? "Please log in to access course videos."
+                      : enrollmentChecking
+                        ? "Please wait while we verify your enrollment."
+                        : !isEnrolled
+                          ? "Enroll in this course to access all video lessons."
+                          : activeLesson
+                            ? "Your lesson is ready. Start watching or resume your progress."
+                            : "Choose a lesson from the course playlist to start watching."}
                   </p>
 
-                  {!isLoggedIn && activeLesson && !activeLesson.is_preview && (
+                  {!isLoggedIn && (
                     <button
                       type="button"
                       onClick={onRequireLogin}
@@ -1666,19 +1929,15 @@ const VideoSectionItem = ({
                     </button>
                   )}
 
-                  {isLoggedIn &&
-                    !isEnrolled &&
-                    !enrollmentChecking &&
-                    activeLesson &&
-                    !activeLesson.is_preview && (
-                      <button
-                        type="button"
-                        onClick={() => setShowEnrollmentModal(true)}
-                        className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-                      >
-                        Enroll to Watch
-                      </button>
-                    )}
+                  {isLoggedIn && !isEnrolled && !enrollmentChecking && (
+                    <button
+                      type="button"
+                      onClick={() => setShowEnrollmentModal(true)}
+                      className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                    >
+                      Enroll to Watch
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -1696,6 +1955,25 @@ const VideoSectionItem = ({
                 {activeLesson?.description ||
                   "Choose a lesson from the playlist to view its details and start learning."}
               </p>
+
+              {savedProgress && (
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                  <span>
+                    Watched:{" "}
+                    {formatDuration(savedProgress.watched_seconds || 0)}
+                  </span>
+
+                  <span>
+                    Progress: {Number(savedProgress.progress_percent || 0)}%
+                  </span>
+
+                  {savedProgress.is_completed && (
+                    <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 font-semibold text-emerald-300">
+                      Completed
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             {activeLesson && lessonQuizzes.length > 0 && (
@@ -1778,14 +2056,16 @@ const VideoSectionItem = ({
                 const isActive = Number(activeLessonId) === Number(lesson.id);
                 const duration = formatDuration(lesson?.duration_seconds);
 
+                const progress = lessonProgress.find(
+                  (item) => Number(item.lesson_id) === Number(lesson.id),
+                );
+
                 return (
                   <button
                     key={lesson.id}
                     type="button"
                     onClick={() => handleLessonSelect(lesson)}
-                    disabled={
-                      enrollmentChecking && !lesson.is_preview && isLoggedIn
-                    }
+                    disabled={enrollmentChecking && isLoggedIn}
                     className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left transition ${
                       isActive
                         ? "border-blue-200 bg-blue-50"
@@ -1799,7 +2079,11 @@ const VideoSectionItem = ({
                           : "bg-slate-100 text-slate-600"
                       }`}
                     >
-                      {isActive ? "▶" : String(index + 1).padStart(2, "0")}
+                      {progress?.is_completed
+                        ? "✓"
+                        : isActive
+                          ? "▶"
+                          : String(index + 1).padStart(2, "0")}
                     </span>
 
                     <span className="min-w-0 flex-1">
@@ -1814,22 +2098,34 @@ const VideoSectionItem = ({
                       <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                         {duration && <span>{duration}</span>}
 
-                        {lesson?.is_preview ? (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                            Free Preview
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
-                            {!isLoggedIn
-                              ? "Login required"
-                              : enrollmentChecking
-                                ? "Checking..."
-                                : isEnrolled
-                                  ? "Enrolled"
-                                  : "Enrollment required"}
-                          </span>
-                        )}
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+                          {!isLoggedIn
+                            ? "Login required"
+                            : enrollmentChecking
+                              ? "Checking..."
+                              : isEnrolled
+                                ? progress?.is_completed
+                                  ? "Completed"
+                                  : progress?.last_position_seconds > 0
+                                    ? "Resume available"
+                                    : "Enrolled"
+                                : "Enrollment required"}
+                        </span>
                       </span>
+
+                      {Number(progress?.progress_percent || 0) > 0 && (
+                        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-200">
+                          <span
+                            className="block h-full rounded-full bg-[#2563EB]"
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Number(progress.progress_percent || 0),
+                              )}%`,
+                            }}
+                          />
+                        </span>
+                      )}
                     </span>
                   </button>
                 );
@@ -2032,6 +2328,8 @@ const CourseDetails = () => {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [enrollmentChecking, setEnrollmentChecking] = useState(true);
+  const [enrollmentId, setEnrollmentId] = useState(null);
+  const [lessonProgress, setLessonProgress] = useState([]);
 
   const requireLogin = () => setShowLoginModal(true);
 
@@ -2076,7 +2374,6 @@ const CourseDetails = () => {
           setQuizzes(items);
         }
       } catch (error) {
-        // A quiz API failure should not prevent the course and its videos loading.
         console.error("Failed to fetch course quizzes:", error);
 
         if (!cancelled) {
@@ -2100,6 +2397,8 @@ const CourseDetails = () => {
     const checkEnrollment = async () => {
       if (!student || !course?.id) {
         setIsEnrolled(false);
+        setEnrollmentId(null);
+        setLessonProgress([]);
         setEnrollmentChecking(false);
         return;
       }
@@ -2111,18 +2410,22 @@ const CourseDetails = () => {
 
         const enrolledCourses = response?.data?.courses || [];
 
-        const found = enrolledCourses.some(
+        const foundEnrollment = enrolledCourses.find(
           (item) => Number(item.course?.id) === Number(course.id),
         );
 
         if (!cancelled) {
-          setIsEnrolled(found);
+          setIsEnrolled(Boolean(foundEnrollment));
+          setEnrollmentId(foundEnrollment?.enrollment_id ?? null);
+          setLessonProgress(foundEnrollment?.lesson_progress || []);
         }
       } catch (error) {
         console.error("Unable to check course enrollment:", error);
 
         if (!cancelled) {
           setIsEnrolled(false);
+          setEnrollmentId(null);
+          setLessonProgress([]);
         }
       } finally {
         if (!cancelled) {
@@ -2137,6 +2440,26 @@ const CourseDetails = () => {
       cancelled = true;
     };
   }, [student, course?.id]);
+
+  const handleLessonProgressUpdated = (updatedProgress) => {
+    setLessonProgress((previous) => {
+      const existingIndex = previous.findIndex(
+        (item) => Number(item.lesson_id) === Number(updatedProgress.lesson_id),
+      );
+
+      if (existingIndex === -1) {
+        return [...previous, updatedProgress];
+      }
+
+      const updated = [...previous];
+      updated[existingIndex] = {
+        ...updated[existingIndex],
+        ...updatedProgress,
+      };
+
+      return updated;
+    });
+  };
 
   if (loading) {
     return (
@@ -2248,7 +2571,7 @@ const CourseDetails = () => {
                 href="#batches"
                 className="rounded-lg bg-white px-6 py-3 text-sm font-bold text-[#1D4ED8] shadow-lg transition hover:bg-slate-100"
               >
-                View Batch Scheduled
+                View Course Schedule
               </a>
 
               <Link
@@ -2295,259 +2618,257 @@ const CourseDetails = () => {
         </div>
       </section>
 
-      {/* MAIN CONTENT */}
-      <main className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3 lg:gap-10">
-          <div className="space-y-14 lg:col-span-2">
-            {/* Overview */}
-            {(course.course_description || course.short_description) && (
-              <section>
-                <SectionTitle
-                  eyebrow="About the Course"
-                  title="Course Overview"
-                />
+      {/* COURSE OVERVIEW */}
+      <section className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid gap-10 lg:grid-cols-3 lg:gap-14">
+          <div className="lg:col-span-2">
+            <SectionTitle
+              eyebrow="About this course"
+              title="Course Overview"
+              description={course.short_description}
+            />
 
-                <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-8">
-                  <p className="whitespace-pre-line text-sm leading-8 text-slate-600 sm:text-base">
-                    {course.course_description || course.short_description}
-                  </p>
-                </div>
-              </section>
-            )}
+            <div className="whitespace-pre-line text-sm leading-8 text-slate-600 sm:text-base">
+              {course.description}
+            </div>
 
-            {/* Course Videos */}
-            {sections.length > 0 && (
-              <section>
-                <SectionTitle
-                  eyebrow="Course Content"
-                  title="Video Lessons"
-                  description="Learn step by step through the video lessons in each course section."
-                />
-
-                <div className="space-y-4">
-                  {sections?.map((section) => (
-                    <VideoSectionItem
-                      key={section.id}
-                      section={section}
-                      courseId={course.id}
-                      quizzes={quizzes}
-                      isLoggedIn={isLoggedIn}
-                      isEnrolled={isEnrolled}
-                      enrollmentChecking={enrollmentChecking}
-                      onRequireLogin={requireLogin}
-                      courseSlug={slug}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Upcoming batches */}
-            <section id="batches" className="scroll-mt-6">
-              <SectionTitle
-                eyebrow="Join a Batch"
-                title="Batch Scheduled"
-                description="Choose the batch that suits your schedule and reserve your seat."
-              />
-
-              {batches.length > 0 ? (
-                <div className="space-y-4">
-                  {batches.map((batch) => (
-                    <BatchItem
-                      key={batch.id}
-                      batch={batch}
-                      courseId={course.id}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center">
-                  <p className="text-base font-semibold text-slate-800">
-                    No batch is scheduled right now
-                  </p>
-
-                  <p className="mt-2 text-sm text-slate-600">
-                    Contact us and we will let you know when the next batch
-                    starts.
-                  </p>
-
-                  <Link
-                    to="/contact"
-                    className="mt-5 inline-flex rounded-lg bg-[#2563EB] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1D4ED8]"
-                  >
-                    Contact Us
-                  </Link>
-                </div>
-              )}
-            </section>
-
-            {/* Learning outcomes */}
             {learningOutcomes.length > 0 && (
-              <section>
-                <SectionTitle
-                  eyebrow="Your Benefits"
-                  title="What You Will Learn"
-                  description="By the end of this course, you will be able to:"
-                />
+              <div className="mt-10">
+                <h3 className="mb-5 text-xl font-bold text-slate-900">
+                  What You Will Learn
+                </h3>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {learningOutcomes.map((outcome, index) => (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {learningOutcomes.map((item, index) => (
                     <div
                       key={index}
-                      className="flex gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                      className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4"
                     >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-600">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-600">
                         ✓
                       </span>
 
-                      <p className="text-sm leading-6 text-slate-600">
-                        {outcome}
-                      </p>
+                      <span className="text-sm leading-6 text-slate-700">
+                        {item}
+                      </span>
                     </div>
                   ))}
                 </div>
-              </section>
+              </div>
             )}
 
-            {/* Curriculum */}
-            {curriculum.length > 0 && (
-              <section>
-                <SectionTitle
-                  eyebrow="Course Content"
-                  title="Curriculum"
-                  description="A practical, project-focused curriculum designed to take you from fundamentals to real-world implementation."
-                />
+            {features.length > 0 && (
+              <div className="mt-10">
+                <h3 className="mb-5 text-xl font-bold text-slate-900">
+                  Course Features
+                </h3>
 
-                <div className="space-y-3">
-                  {curriculum.map((module, index) => (
-                    <CurriculumItem key={index} module={module} index={index} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Prerequisites */}
-            {prerequisites.length > 0 && (
-              <section>
-                <SectionTitle
-                  eyebrow="Before You Start"
-                  title="Prerequisites"
-                />
-
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <ul className="space-y-4">
-                    {prerequisites.map((item, index) => (
-                      <li
-                        key={index}
-                        className="flex items-start gap-3 text-sm text-slate-600"
-                      >
-                        <span className="mt-0.5 text-[#2563EB]">✓</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </section>
-            )}
-
-            {/* Who should join */}
-            {whoShouldJoin.length > 0 && (
-              <section>
-                <SectionTitle
-                  eyebrow="Is This For You?"
-                  title="Who Should Join?"
-                />
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {whoShouldJoin.map((person, index) => (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {features.map((item, index) => (
                     <div
                       key={index}
-                      className="rounded-xl border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-600 shadow-sm"
+                      className="flex items-center gap-3 rounded-xl bg-white p-4"
                     >
-                      {person}
+                      <span className="text-lg text-[#2563EB]">✦</span>
+                      <span className="text-sm font-medium text-slate-700">
+                        {item}
+                      </span>
                     </div>
                   ))}
                 </div>
-              </section>
-            )}
-
-            {/* FAQs */}
-            {faqs.length > 0 && (
-              <section>
-                <SectionTitle
-                  eyebrow="Need Help?"
-                  title="Frequently Asked Questions"
-                />
-
-                <div className="rounded-2xl border border-slate-200 bg-white px-5 shadow-sm">
-                  {faqs.map((faq, index) => (
-                    <FaqItem key={index} faq={faq} index={index} />
-                  ))}
-                </div>
-              </section>
+              </div>
             )}
           </div>
 
-          {/* SIDEBAR */}
-          <aside className="lg:col-span-1">
-            <div className="space-y-5 lg:sticky lg:top-24">
-              <div className="rounded-3xl bg-gradient-to-br from-[#172554] via-[#1D4ED8] to-[#2563EB] p-7 text-white shadow-xl shadow-blue-900/15">
-                <p className="text-sm font-medium text-white/60">
-                  Interested in this course?
-                </p>
+          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="text-lg font-bold text-slate-900">
+              Course Information
+            </h3>
 
-                <h3 className="mt-2 text-2xl font-bold">
-                  Start Learning Today
-                </h3>
-
-                <p className="mt-3 text-sm leading-6 text-white/70">
-                  Pick a batch, or contact our team and we will help you choose
-                  the right one.
-                </p>
-
-                <EnrollButton
-                  courseId={course.id}
-                  className="mt-6 flex w-full justify-center rounded-lg bg-white px-5 py-3.5 text-sm font-bold text-[#1D4ED8] transition hover:bg-blue-50"
-                />
-
-                <a
-                  href="#batches"
-                  className="mt-3 flex w-full justify-center rounded-lg border border-white/30 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
-                >
-                  View Batches
-                </a>
-
-                <Link
-                  to="/contact"
-                  className="mt-3 flex w-full justify-center rounded-lg border border-white/20 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
-                >
-                  Contact Us
-                </Link>
-              </div>
-
-              {features.length > 0 && (
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="font-bold text-slate-900">
-                    Course Highlights
-                  </h3>
-
-                  <ul className="mt-4 space-y-3">
-                    {features.map((item, index) => (
-                      <li
-                        key={index}
-                        className="flex gap-3 text-sm leading-6 text-slate-600"
-                      >
-                        <span className="text-emerald-500">✓</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+            <div className="mt-6 space-y-5">
+              <InfoItem icon="📊" label="Level" value={course.level} />
+              <InfoItem icon="⏱" label="Duration" value={course.duration} />
+              <InfoItem
+                icon="📖"
+                label="Total Hours"
+                value={course.total_hours ? `${course.total_hours} Hours` : ""}
+              />
+              <InfoItem icon="🎓" label="Category" value={course.category} />
+              <InfoItem
+                icon="📚"
+                label="Modules"
+                value={curriculum.length || sections.length}
+              />
             </div>
+
+            <Link
+              to="/contact"
+              className="mt-7 inline-flex w-full items-center justify-center rounded-lg bg-[#2563EB] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1D4ED8]"
+            >
+              Enquire About Course
+            </Link>
           </aside>
         </div>
-      </main>
+      </section>
+
+      {/* CURRICULUM */}
+      {curriculum.length > 0 && (
+        <section className="border-y border-slate-200 bg-white">
+          <div className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+            <SectionTitle
+              eyebrow="Course content"
+              title="What This Course Covers"
+              description="Explore the modules and topics included in this course."
+            />
+
+            <div className="space-y-3">
+              {curriculum.map((module, index) => (
+                <CurriculumItem
+                  key={module.id ?? index}
+                  module={module}
+                  index={index}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* VIDEO LESSONS */}
+      {sections.length > 0 && (
+        <section className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <SectionTitle
+            eyebrow="Learn online"
+            title="Course Videos and Lessons"
+            description="Access course lessons and practice quizzes from your learning playlist. Login and enrollment are required to watch lessons."
+          />
+
+          <div className="space-y-6">
+            {sections.map((section) => (
+              <VideoSectionItem
+                key={section.id}
+                section={section}
+                courseId={course.id}
+                courseSlug={course.slug}
+                quizzes={quizzes}
+                isLoggedIn={isLoggedIn}
+                isEnrolled={isEnrolled}
+                enrollmentChecking={enrollmentChecking}
+                enrollmentId={enrollmentId}
+                lessonProgress={lessonProgress}
+                onProgressUpdated={handleLessonProgressUpdated}
+                onRequireLogin={requireLogin}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* PREREQUISITES */}
+      {prerequisites.length > 0 && (
+        <section className="border-y border-slate-200 bg-white">
+          <div className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6 lg:px-8">
+            <SectionTitle
+              eyebrow="Before you begin"
+              title="Course Prerequisites"
+            />
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {prerequisites.map((item, index) => (
+                <div
+                  key={index}
+                  className="flex items-start gap-3 rounded-xl border border-slate-200 p-4"
+                >
+                  <span className="text-[#2563EB]">✓</span>
+                  <span className="text-sm leading-6 text-slate-700">
+                    {item}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* WHO SHOULD JOIN */}
+      {whoShouldJoin.length > 0 && (
+        <section className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6 lg:px-8">
+          <SectionTitle
+            eyebrow="Is this course right for you?"
+            title="Who Should Join"
+          />
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {whoShouldJoin.map((item, index) => (
+              <div
+                key={index}
+                className="rounded-xl border border-slate-200 bg-white p-5"
+              >
+                <span className="text-xl text-[#2563EB]">✦</span>
+                <p className="mt-3 text-sm leading-6 text-slate-700">{item}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* UPCOMING BATCHES */}
+      <section id="batches" className="border-y border-slate-200 bg-white">
+        <div className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <SectionTitle
+            eyebrow="Upcoming schedules"
+            title="Available Batches"
+            description="Choose a batch that matches your schedule and preferred learning mode."
+          />
+
+          {batches.length > 0 ? (
+            <div className="grid gap-5 lg:grid-cols-2">
+              {batches.map((batch) => (
+                <BatchItem key={batch.id} batch={batch} courseId={course.id} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
+              <div className="text-3xl">📅</div>
+
+              <h3 className="mt-4 text-lg font-bold text-slate-900">
+                No Upcoming Batches
+              </h3>
+
+              <p className="mt-2 text-sm text-slate-600">
+                There are currently no upcoming batches scheduled for this
+                course. Please contact our team for more information.
+              </p>
+
+              <Link
+                to="/contact"
+                className="mt-5 inline-flex rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+              >
+                Contact Us
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      {faqs.length > 0 && (
+        <section className="mx-auto max-w-[1170px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-3xl">
+            <SectionTitle
+              eyebrow="Need help?"
+              title="Frequently Asked Questions"
+              description="Find answers to common questions about this course."
+            />
+
+            <div className="rounded-2xl border border-slate-200 bg-white px-6">
+              {faqs.map((faq, index) => (
+                <FaqItem key={faq.id ?? index} faq={faq} index={index} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* FINAL CTA */}
       <section className="bg-[#2563EB]">

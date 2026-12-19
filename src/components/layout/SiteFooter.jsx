@@ -28,7 +28,7 @@ export default function SiteFooter({ companyUrl }) {
           <h2 className="mb-3 text-[15px] text-white">Learn</h2>
           <ul className={col}>
             <li><Link className={linkClass} to="/courses">Courses</Link></li>
-            <li><Link className={linkClass} to="/upcoming-batches">Batch Scheduled</Link></li>
+            <li><Link className={linkClass} to="/upcoming-batches">Course Schedule</Link></li>
             <li><Link className={linkClass} to="/quizzes">Quizzes</Link></li>
           </ul>
         </div>

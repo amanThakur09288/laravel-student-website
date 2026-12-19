@@ -269,7 +269,7 @@ const CourseCard = ({ course }) => {
           </span>
         ) : (
           <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-500">
-            No batch scheduled
+            No course schedule
           </span>
         )}
 
