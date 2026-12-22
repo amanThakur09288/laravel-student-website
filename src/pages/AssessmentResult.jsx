@@ -241,7 +241,7 @@ export default function AssessmentResult() {
                   : "bg-red-100 text-red-700"
               }`}
             >
-              {result.passed ? "PASSED" : "NOT PASSED"}
+              {result.passed ? "PASSED" : "FAILED"}
             </span>
           </div>
 
@@ -270,7 +270,7 @@ export default function AssessmentResult() {
                       Q{index + 1}. {question.question_text}
                     </p>
 
-                    {(question.difficulty_level ||
+                    {/* {(question.difficulty_level ||
                       question.difficulty_score) && (
                       <div className="mt-2 flex flex-wrap gap-2 text-xs">
                         {question.difficulty_level && (
@@ -284,7 +284,7 @@ export default function AssessmentResult() {
                           </span>
                         )}
                       </div>
-                    )}
+                    )} */}
 
                     {image && (
                       <img
