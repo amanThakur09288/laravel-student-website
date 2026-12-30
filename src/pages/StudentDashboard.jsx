@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -34,39 +33,29 @@ const formatDuration = (seconds = 0) => {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
 
-  return hours
-    ? `${hours}h ${minutes}m`
-    : `${minutes}m`;
+  return hours ? `${hours}h ${minutes}m` : `${minutes}m`;
 };
 
 function StatCard({ icon: Icon, label, value, detail }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-500">
-          {label}
-        </span>
+        <span className="text-sm font-medium text-slate-500">{label}</span>
 
         <span className="rounded-xl bg-blue-50 p-2 text-blue-700">
           <Icon size={20} />
         </span>
       </div>
 
-      <div className="mt-3 text-3xl font-extrabold text-slate-900">
-        {value}
-      </div>
+      <div className="mt-3 text-3xl font-extrabold text-slate-900">{value}</div>
 
-      <p className="mt-1 text-xs text-slate-500">
-        {detail}
-      </p>
+      <p className="mt-1 text-xs text-slate-500">{detail}</p>
     </div>
   );
 }
 
 export default function StudentDashboard() {
-  const user = useSelector(
-    (state) => state.studentAuth?.user
-  );
+  const user = useSelector((state) => state.studentAuth?.user);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -82,8 +71,7 @@ export default function StudentDashboard() {
       setData(response?.data || null);
     } catch (error) {
       toast.error(
-        error?.response?.data?.message ||
-          "Unable to load your dashboard."
+        error?.response?.data?.message || "Unable to load your dashboard.",
       );
     } finally {
       setLoading(false);
@@ -99,25 +87,21 @@ export default function StudentDashboard() {
   const summary = data?.summary || {};
 
   const pendingLessons = courses.reduce(
-    (total, course) =>
-      total + (course.pending_lessons || 0),
-    0
+    (total, course) => total + (course.pending_lessons || 0),
+    0,
   );
 
   const handleDownload = async (certificate) => {
     try {
       setDownloading(certificate.id);
 
-      const blob = await downloadStudentCertificate(
-        certificate.id
-      );
+      const blob = await downloadStudentCertificate(certificate.id);
 
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
 
       link.href = url;
-      link.download =
-        `certificate-${certificate.certificate_number}.html`;
+      link.download = `certificate-${certificate.certificate_number}.html`;
 
       document.body.appendChild(link);
       link.click();
@@ -126,7 +110,7 @@ export default function StudentDashboard() {
       URL.revokeObjectURL(url);
 
       toast.success(
-        "Certificate downloaded. Open it and use Print → Save as PDF."
+        "Certificate downloaded. Open it and use Print → Save as PDF.",
       );
     } catch (error) {
       toast.error("Unable to download certificate.");
@@ -138,17 +122,13 @@ export default function StudentDashboard() {
   if (loading) {
     return (
       <div className="flex min-h-[55vh] items-center justify-center">
-        <Loader2
-          className="animate-spin text-blue-600"
-          size={32}
-        />
+        <Loader2 className="animate-spin text-blue-600" size={32} />
       </div>
     );
   }
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-
       {/* Welcome section */}
       <section className="rounded-3xl bg-gradient-to-r from-slate-950 via-blue-950 to-blue-700 p-7 text-white sm:p-9">
         <p className="text-sm font-semibold text-blue-200">
@@ -156,13 +136,12 @@ export default function StudentDashboard() {
         </p>
 
         <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">
-          Welcome back,{" "}
-          {user?.name || data?.student?.name || "Student"}!
+          Welcome back, {user?.name || data?.student?.name || "Student"}!
         </h1>
 
         <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100">
-          Track your enrolled courses, continue lessons,
-          review quiz results and access your certificates.
+          Track your enrolled courses, continue lessons, review quiz results and
+          access your certificates.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
@@ -184,7 +163,6 @@ export default function StudentDashboard() {
 
       {/* Dashboard statistics */}
       <section className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
         <StatCard
           icon={BookOpen}
           label="Enrolled Courses"
@@ -212,7 +190,6 @@ export default function StudentDashboard() {
           value={summary.certificates_earned || 0}
           detail="Available in Certificates tab"
         />
-
       </section>
 
       {/* Dashboard tabs */}
@@ -241,7 +218,6 @@ export default function StudentDashboard() {
       {/* My Learning */}
       {tab === "overview" && (
         <section className="mt-6">
-
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-xl font-extrabold text-slate-900">
               My Enrolled Courses
@@ -254,10 +230,7 @@ export default function StudentDashboard() {
 
           {courses.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <BookOpen
-                className="mx-auto text-blue-600"
-                size={34}
-              />
+              <BookOpen className="mx-auto text-blue-600" size={34} />
 
               <h3 className="mt-3 font-bold text-slate-900">
                 No enrolled courses yet
@@ -281,7 +254,6 @@ export default function StudentDashboard() {
                   key={course.enrollment_id}
                   className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                 >
-
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-lg font-extrabold text-slate-900">
@@ -289,13 +261,10 @@ export default function StudentDashboard() {
                       </h3>
 
                       <p className="mt-1 text-xs text-slate-500">
-                        {course.batch?.batch_name ||
-                          "Course enrollment"}
+                        {course.batch?.batch_name || "Course enrollment"}
 
                         {course.batch?.start_date &&
-                          ` • Starts ${formatDate(
-                            course.batch.start_date
-                          )}`}
+                          ` • Starts ${formatDate(course.batch.start_date)}`}
                       </p>
                     </div>
 
@@ -329,7 +298,7 @@ export default function StudentDashboard() {
                       style={{
                         width: `${Math.min(
                           100,
-                          course.progress_percent || 0
+                          course.progress_percent || 0,
                         )}%`,
                       }}
                     />
@@ -337,7 +306,6 @@ export default function StudentDashboard() {
 
                   {/* Lesson statistics */}
                   <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-slate-500">
-
                     <div>
                       <span className="block text-lg font-bold text-slate-900">
                         {course.completed_lessons || 0}/
@@ -366,7 +334,6 @@ export default function StudentDashboard() {
                       </span>
                       Video remaining
                     </div>
-
                   </div>
 
                   {/* Batch information */}
@@ -429,15 +396,11 @@ export default function StudentDashboard() {
 
                     {course.certificate && (
                       <span className="text-xs font-bold text-emerald-700">
-                        <Award
-                          size={15}
-                          className="mr-1 inline"
-                        />
+                        <Award size={15} className="mr-1 inline" />
                         Certificate available
                       </span>
                     )}
                   </div>
-
                 </article>
               ))}
             </div>
@@ -464,25 +427,21 @@ export default function StudentDashboard() {
       {/* Certificates */}
       {tab === "certificates" && (
         <section className="mt-6">
-
           <h2 className="mb-5 text-xl font-extrabold text-slate-900">
             My Certificates
           </h2>
 
           {certificates.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <Award
-                className="mx-auto text-blue-600"
-                size={36}
-              />
+              <Award className="mx-auto text-blue-600" size={36} />
 
               <h3 className="mt-3 font-bold text-slate-900">
                 No certificates available
               </h3>
 
               <p className="mt-1 text-sm text-slate-500">
-                Complete the published lessons in an enrolled course
-                to become eligible.
+                Complete the published lessons in an enrolled course to become
+                eligible.
               </p>
             </div>
           ) : (
@@ -492,7 +451,6 @@ export default function StudentDashboard() {
                   key={certificate.id}
                   className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                 >
-
                   <div className="flex items-center gap-3">
                     <span className="rounded-xl bg-amber-50 p-3 text-amber-600">
                       <Award size={24} />
@@ -504,8 +462,7 @@ export default function StudentDashboard() {
                       </h3>
 
                       <p className="text-xs text-slate-500">
-                        Certificate #
-                        {certificate.certificate_number}
+                        Certificate #{certificate.certificate_number}
                       </p>
                     </div>
                   </div>
@@ -513,13 +470,10 @@ export default function StudentDashboard() {
                   <p className="mt-4 text-sm text-slate-600">
                     Issued: {formatDate(certificate.issue_date)}
                     {" · "}
-                    Completed: {formatDate(
-                      certificate.completion_date
-                    )}
+                    Completed: {formatDate(certificate.completion_date)}
                   </p>
 
                   <div className="mt-5 flex flex-wrap gap-3">
-
                     <button
                       type="button"
                       disabled={downloading === certificate.id}
@@ -542,7 +496,6 @@ export default function StudentDashboard() {
                       <ExternalLink size={15} />
                       Verify
                     </a>
-
                   </div>
                 </article>
               ))}
@@ -550,7 +503,6 @@ export default function StudentDashboard() {
           )}
         </section>
       )}
-
     </main>
   );
 }
@@ -558,21 +510,15 @@ export default function StudentDashboard() {
 function HistoryTable({ items, empty }) {
   return (
     <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-
       <div className="border-b border-slate-100 px-5 py-4">
-        <h2 className="font-extrabold text-slate-900">
-          Attempt History
-        </h2>
+        <h2 className="font-extrabold text-slate-900">Attempt History</h2>
       </div>
 
       {items.length === 0 ? (
-        <p className="p-8 text-center text-sm text-slate-500">
-          {empty}
-        </p>
+        <p className="p-8 text-center text-sm text-slate-500">{empty}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[650px] text-left text-sm">
-
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-5 py-3">Quiz</th>
@@ -586,31 +532,25 @@ function HistoryTable({ items, empty }) {
             <tbody className="divide-y divide-slate-100">
               {items.map((item) => (
                 <tr key={item.id}>
-
                   <td className="px-5 py-4 font-semibold text-slate-800">
                     {item.title || "Quiz"}
                   </td>
 
-                  <td className="px-5 py-4 text-slate-600">
-                    {item.mode}
-                  </td>
+                  <td className="px-5 py-4 text-slate-600">{item.mode}</td>
 
-                  <td className="px-5 py-4 text-slate-600">
-                    {item.score}
-                  </td>
-
+                  <td className="px-5 py-4 text-slate-600">{item.score}</td>
                   <td className="px-5 py-4">
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                         item.status === "submitted"
-                          ? item.passed
+                          ? item?.passed
                             ? "bg-emerald-50 text-emerald-700"
                             : "bg-rose-50 text-rose-700"
                           : "bg-amber-50 text-amber-700"
                       }`}
                     >
                       {item.status === "submitted"
-                        ? item.passed
+                        ? item?.passed
                           ? "Pass"
                           : "Fail"
                         : item.status}
@@ -620,11 +560,9 @@ function HistoryTable({ items, empty }) {
                   <td className="px-5 py-4 text-slate-500">
                     {formatDate(item.submitted_at)}
                   </td>
-
                 </tr>
               ))}
             </tbody>
-
           </table>
         </div>
       )}
